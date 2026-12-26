@@ -5,6 +5,8 @@ const resourceSchema = new mongoose.Schema({
 
   url: String,
 
+  fileType: String,
+
   uploadedBy: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",

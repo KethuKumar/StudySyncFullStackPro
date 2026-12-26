@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import socket from "../services/socket";
 
 import {
@@ -33,19 +33,35 @@ const Whiteboard = ({ groupId }) => {
     "#ec4899",
   ];
 
+  const drawLine = useCallback((x0, y0, x1, y1, drawColor, size, emit = true) => {
+    const ctx = ctxRef.current;
+    if (!ctx) return;
+
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1, y1);
+    ctx.strokeStyle = drawColor;
+    ctx.lineWidth = size;
+    ctx.stroke();
+    ctx.closePath();
+
+    if (emit) {
+      socket.emit("draw", { groupId, x0, y0, x1, y1, color: drawColor, size });
+    }
+  }, [groupId]);
+
   // setup canvas
   useEffect(() => {
     const canvas = canvasRef.current;
 
     const resizeCanvas = () => {
-      canvas.width = canvas.parentElement.clientWidth - 40;
+      if (!canvas?.parentElement) return;
+      canvas.width = Math.max(1, canvas.parentElement.clientWidth - 40);
       canvas.height = 650;
 
       const ctx = canvas.getContext("2d");
 
       ctx.lineCap = "round";
-      ctx.strokeStyle = color;
-      ctx.lineWidth = brushSize;
 
       ctxRef.current = ctx;
     };
@@ -57,11 +73,17 @@ const Whiteboard = ({ groupId }) => {
     return () => {
       window.removeEventListener("resize", resizeCanvas);
     };
+  }, []);
+
+  useEffect(() => {
+    if (!ctxRef.current) return;
+    ctxRef.current.strokeStyle = color;
+    ctxRef.current.lineWidth = brushSize;
   }, [color, brushSize]);
 
   // socket listeners
   useEffect(() => {
-    socket.on("draw", (data) => {
+    const handleDraw = (data) => {
       drawLine(
         data.x0,
         data.y0,
@@ -71,63 +93,22 @@ const Whiteboard = ({ groupId }) => {
         data.size,
         false
       );
-    });
-
-    socket.on("clear_board", () => {
+    };
+    const handleClear = () => {
       const canvas = canvasRef.current;
+      if (canvas && ctxRef.current) {
+        ctxRef.current.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    };
+    socket.on("draw", handleDraw);
 
-      ctxRef.current.clearRect(
-        0,
-        0,
-        canvas.width,
-        canvas.height
-      );
-    });
+    socket.on("clear_board", handleClear);
 
     return () => {
-      socket.off("draw");
-      socket.off("clear_board");
+      socket.off("draw", handleDraw);
+      socket.off("clear_board", handleClear);
     };
-  }, []);
-
-  // draw line
-  const drawLine = (
-    x0,
-    y0,
-    x1,
-    y1,
-    drawColor,
-    size,
-    emit = true
-  ) => {
-    const ctx = ctxRef.current;
-
-    ctx.beginPath();
-
-    ctx.moveTo(x0, y0);
-
-    ctx.lineTo(x1, y1);
-
-    ctx.strokeStyle = drawColor;
-
-    ctx.lineWidth = size;
-
-    ctx.stroke();
-
-    ctx.closePath();
-
-    if (!emit) return;
-
-    socket.emit("draw", {
-      groupId,
-      x0,
-      y0,
-      x1,
-      y1,
-      color: drawColor,
-      size,
-    });
-  };
+  }, [drawLine]);
 
   // mouse down
   const handleMouseDown = (e) => {

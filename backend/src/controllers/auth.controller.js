@@ -32,9 +32,12 @@ export const register = async (req, res) => {
 
     res.cookie("token", token, cookieOptions);
 
+    const safeUser = user.toObject();
+    delete safeUser.password;
+
     return res.status(200).json({
       message: "user created successfully",
-      user,
+      user: safeUser,
     });
   } catch (error) {
     return res.status(500).json({
@@ -67,9 +70,12 @@ export const login = async (req, res) => {
 
     res.cookie("token", token, cookieOptions);
 
+    const safeUser = user.toObject();
+    delete safeUser.password;
+
     return res.json({
       message: "user logged in successfully",
-      user,
+      user: safeUser,
     });
   } catch (error) {
     return res.status(500).json({
@@ -82,8 +88,8 @@ export const logoutUser = async (req, res) => {
   res.cookie("token", "", {
     httpOnly: true,
     expires: new Date(0),
-    secure: false,
-    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    sameSite: process.env.NODE_ENV === "production" ? "None" : "Lax",
   });
 
   res.status(200).json({

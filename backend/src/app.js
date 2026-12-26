@@ -10,13 +10,14 @@ import bookingRoutes from './routes/booking.routes.js'
 import quizeRoutes from './routes/quiz.routes.js'
 import userRoutes from './routes/user.routes.js'
 import morgan from 'morgan'
+import config from './config/config.js'
 
 const app = express()
 
 // middlewares
 app.use(morgan("dev"))
 app.use(cors({
-    origin: "http://localhost:5173",
+    origin: config.CLIENT_ORIGINS,
     credentials: true
 }));
 app.use(express.json())

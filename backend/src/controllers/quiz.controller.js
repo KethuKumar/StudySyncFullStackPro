@@ -26,7 +26,7 @@ export const getGroupquizzes = async (req, res) => {
   try {
     const quizzes = await Quiz.find({
       group: req.params.groupId,
-    });
+    }).select("-questions.correctAnswer");
 
     return res.json(quizzes);
   } catch (error) {

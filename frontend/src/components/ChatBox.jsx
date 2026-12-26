@@ -16,8 +16,6 @@ const ChatBox = ({ groupId, currentUser }) => {
   useEffect(() => {
     if (!groupId) return;
 
-    setMessages([]);
-
     socket.emit("join_group", groupId);
 
     const handleChatHistory = (history) => {

@@ -49,10 +49,7 @@ const VideoRoom = ({ roomId }) => {
       return;
 
     let mounted = true;
-
-    setError("");
-
-    setStatus("Starting camera...");
+    const activeCalls = callsRef.current;
 
     const addRemoteStream = (
       peerId,
@@ -298,11 +295,11 @@ const VideoRoom = ({ roomId }) => {
         handleUserDisconnected
       );
 
-      callsRef.current.forEach(
+      activeCalls.forEach(
         (call) => call.close()
       );
 
-      callsRef.current.clear();
+      activeCalls.clear();
 
       localStreamRef.current
         ?.getTracks()
@@ -317,8 +314,6 @@ const VideoRoom = ({ roomId }) => {
       peerRef.current = null;
 
       setRemoteStreams([]);
-
-      setStatus("Ready to join");
     };
   }, [roomId, callStarted]);
 
@@ -370,9 +365,11 @@ const VideoRoom = ({ roomId }) => {
       {/* Controls */}
       {!callStarted ? (
         <button
-          onClick={() =>
-            setCallStarted(true)
-          }
+          onClick={() => {
+            setError("");
+            setStatus("Starting camera...");
+            setCallStarted(true);
+          }}
           className="mb-5 flex items-center justify-center gap-3 rounded-2xl bg-linear-to-r from-blue-500 to-cyan-500 py-4 font-semibold text-white transition hover:scale-[1.01]"
         >
           <FaVideo />
@@ -381,7 +378,10 @@ const VideoRoom = ({ roomId }) => {
         </button>
       ) : (
         <button
-          onClick={leaveCall}
+          onClick={() => {
+            leaveCall();
+            setStatus("Ready to join");
+          }}
           className="mb-5 flex items-center justify-center gap-3 rounded-2xl bg-linear-to-r from-red-500 to-pink-500 py-4 font-semibold text-white transition hover:scale-[1.01]"
         >
           <FaPhoneSlash />

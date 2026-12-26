@@ -3,9 +3,6 @@ import groupModel from "../models/group.model.js";
 import resourceModel from "../models/resource.model.js";
 
 export const uploadResource = async (req, res) => {
-  console.log("FILE:", req.file);
-  console.log("BODY:", req.body);
-
   try {
     const { groupId } = req.body;
 
@@ -80,7 +77,7 @@ export const getGroupResources = async (req, res) => {
       });
     }
 
-    if (!group.members.includes(req.user)) {
+    if (!group.members.some((member) => member.toString() === req.user.toString())) {
       return res.status(403).json({
         message: "Access denied",
       });

@@ -11,7 +11,8 @@ if (!process.env.JWT_SECRET) {
     throw new Error("jwt secret isn't present in env variable")
 }
 
-const clientOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+// const clientOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
+const clientOrigins = (process.env.CLIENT_URL || "https://study-sync-frontend-phi.vercel.app/")
     .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean)

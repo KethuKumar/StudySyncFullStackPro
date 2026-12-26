@@ -548,11 +548,67 @@ def ui_screens():
             d.text((1175,466),"Upload Resource",font=image_font(None,16,True),fill="white")
             d.rounded_rectangle((1055,620,1400,680),radius=10,fill="#1D2A40",outline="#46516A")
             d.text((1075,638),"Create quiz questions",font=image_font(None,16),fill="#B5C0D0")
+        elif kind == "register":
+            d.rounded_rectangle((100,285,720,790),radius=24,fill="#172235",outline="#46516A",width=2)
+            d.text((155,325),"Create your account",font=image_font(None,34,True),fill="white")
+            d.text((155,380),"Join your classmates on StudySync",font=image_font(None,19),fill="#A7B1C3")
+            for y,label in [(450,"Full name"),(535,"Email address"),(620,"Password")]:
+                d.text((160,y-26),label,font=image_font(None,17,True),fill="#D8DFEB")
+                d.rounded_rectangle((155,y,665,y+52),radius=10,fill="#202C40",outline="#46516A")
+            d.rounded_rectangle((155,715,665,765),radius=12,fill="#6D5AE6")
+            d.text((345,729),"Create account",font=image_font(None,19,True),fill="white")
+            d.rounded_rectangle((810,310,1390,750),radius=24,fill="#141F33",outline="#34415A",width=2)
+            d.text((865,365),"Study together",font=image_font(None,37,True),fill="white")
+            d.text((865,430),"Create groups and learn with peers.",font=image_font(None,21),fill="#B7C0D0")
+            for i,(label,color) in enumerate([("Study Groups","#8B5CF6"),("Live Study Rooms","#3B82F6"),("Shared Resources","#EC4899")]):
+                y=510+i*70
+                d.ellipse((870,y,900,y+30),fill=color)
+                d.text((925,y+2),label,font=image_font(None,20,True),fill="#E8EDF7")
+        elif kind == "tutors":
+            d.text((75,300),"Explore Tutors",font=image_font(None,30,True),fill="white")
+            d.rounded_rectangle((75,355,1425,420),radius=18,fill="#111B2D",outline="#35425B")
+            d.text((105,376),"Search tutors by name or subject...",font=image_font(None,19),fill="#8492A8")
+            cards=[("Alex Morgan","Computer Science","Algorithms and programming"),("Samira Lee","Mathematics","Calculus and statistics"),("Jordan Patel","Web Development","React and JavaScript")]
+            for i,(name,subject,desc) in enumerate(cards):
+                x=75+i*455
+                d.rounded_rectangle((x,465,x+420,810),radius=20,fill="#111B2D",outline="#35425B",width=2)
+                d.ellipse((x+25,495,x+100,570),fill=["#6548C8","#2563A7","#168B76"][i])
+                d.text((x+125,505),name,font=image_font(None,22,True),fill="white")
+                d.text((x+125,540),subject,font=image_font(None,17),fill="#A7B1C3")
+                d.text((x+25,600),desc,font=image_font(None,16),fill="#D8DFEB")
+                d.text((x+25,650),"Profile details and skills",font=image_font(None,15),fill="#A7B1C3")
+                d.rounded_rectangle((x+25,725,x+395,775),radius=12,fill="#315C9B")
+                d.text((x+150,738),"View / book",font=image_font(None,18,True),fill="white")
+        elif kind == "studytools":
+            for label,rect in [("Shared Resources",(70,300,700,810)),("Quiz Practice",(745,300,1430,810))]:
+                d.rounded_rectangle(rect,radius=18,fill="#111B2D",outline="#35425B",width=2)
+                d.text((rect[0]+24,rect[1]+22),label,font=image_font(None,24,True),fill="white")
+            d.text((105,365),"Upload a resource",font=image_font(None,19,True),fill="#D8DFEB")
+            d.rounded_rectangle((105,410,655,480),radius=12,fill="#1D2A40",outline="#46516A")
+            d.text((130,433),"Choose a file...",font=image_font(None,17),fill="#A7B1C3")
+            d.rounded_rectangle((105,500,655,550),radius=12,fill="#6654DB")
+            d.text((280,514),"Upload resource",font=image_font(None,18,True),fill="white")
+            for i,name in enumerate(["Lecture notes.pdf","Week 3 slides.pptx","Practice sheet.docx"]):
+                y=600+i*55
+                d.rounded_rectangle((105,y,655,y+42),radius=8,fill="#19263A")
+                d.text((125,y+11),name,font=image_font(None,16),fill="#D8DFEB")
+            d.text((780,365),"Quiz: Topic review",font=image_font(None,20,True),fill="#D8DFEB")
+            d.text((780,415),"1. Which option best describes the topic?",font=image_font(None,17),fill="#E8EDF7")
+            for i,label in enumerate(["Option A","Option B","Option C"]):
+                y=470+i*55
+                d.rounded_rectangle((785,y,1390,y+42),radius=9,fill="#1D2A40",outline="#35425B")
+                d.ellipse((805,y+12,823,y+30),outline="#A7B1C3",width=2)
+                d.text((840,y+10),label,font=image_font(None,16),fill="#D8DFEB")
+            d.rounded_rectangle((785,660,1390,715),radius=11,fill="#168B65")
+            d.text((1010,677),"Submit answers",font=image_font(None,18,True),fill="white")
         return im
     for kind, title, subtitle in [
       ("home","Home and sign-in","Entry point, feature overview, and login form"),
       ("dashboard","Student dashboard","Create or join groups and open a study room"),
-      ("room","Study group room","Chat, canvas, resources, and quiz tools")]:
+      ("room","Study group room","Chat, canvas, resources, and quiz tools"),
+      ("register","Account registration","Name, email, and password fields from the registration page"),
+      ("tutors","Tutor directory","Tutor search, cards, and booking entry point"),
+      ("studytools","Group resources and quiz","Illustrative resource list and quiz attempt panel")]:
         frame(title, subtitle, kind).save(TMP / f"ui_{kind}.png")
 
 
